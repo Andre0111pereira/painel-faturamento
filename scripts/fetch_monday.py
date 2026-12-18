@@ -4,7 +4,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
-BOARDS = [{"id": 18438251081, "mes": "2026-11", "nome": "NOVEMBRO"}]  # adicione outros meses aqui
+BOARDS = [{"id": 18438251081, "mes": "2026-11", "nome": "NOVEMBRO"}, {"id": 18442167485, "mes": "2026-12", "nome": "DEZEMBRO"}]  # adicione outros meses aqui
 COL = dict(cliente="cliente_mkm7jajr", valor="numeric_mm761qra", fat="dropdown_mm76r38a",
            entrega="status_1_mkm4ymtz", empresa="color_mm8tmszb", comercial="multi_selectbj3iv6f7",
            negocio="status_1_mkm71z9h", data="date")
