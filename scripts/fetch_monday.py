@@ -22,7 +22,7 @@ Q2 = """query($c:String!,$ids:[String!]){next_items_page(limit:500,cursor:$c){cu
 
 def fetch_items(token, board):
     ids = list(COL.values())
-    d = gql(token, Q1, {"id": [board], "ids": ids})["boards"][0]["items_page"]
+    bs = gql(token, Q1, {"id": [board], "ids": ids})["boards"]; bs or print("::warning title=Monday::quadro", board, "nao encontrado com esta chave"); d = bs[0]["items_page"] if bs else {"items": [], "cursor": None}
     items, cur = d["items"], d["cursor"]
     while cur:
         d = gql(token, Q2, {"c": cur, "ids": ids})["next_items_page"]
