@@ -9,10 +9,10 @@ COL = dict(cliente="cliente_mkm7jajr", valor="numeric_mm761qra", fat="dropdown_m
            entrega="status_1_mkm4ymtz", empresa="color_mm8tmszb", comercial="multi_selectbj3iv6f7",
            negocio="status_1_mkm71z9h", data="date")
 
-def gql(token, q, v=None):
+def gql(token, q, v=None, ver="2024-10"):
     r = urllib.request.Request("https://api.monday.com/v2", method="POST",
         data=json.dumps({"query": q, "variables": v or {}}).encode(),
-        headers={"Authorization": token, "Content-Type": "application/json", "API-Version": "2024-10"})
+        headers={"Authorization": token, "Content-Type": "application/json", "API-Version": ver})
     d = json.load(urllib.request.urlopen(r, timeout=60))
     if "errors" in d: raise SystemExit(d["errors"])
     return d["data"]
@@ -22,7 +22,16 @@ Q2 = """query($c:String!,$ids:[String!]){next_items_page(limit:500,cursor:$c){cu
 
 def fetch_items(token, board):
     ids = list(COL.values())
-    bs = gql(token, Q1, {"id": [board], "ids": ids})["boards"]; bs or print("::warning title=Monday::quadro", board, "nao encontrado com esta chave"); d = bs[0]["items_page"] if bs else {"items": [], "cursor": None}
+    bs = gql(token, Q1, {"id": [board], "ids": ids})["boards"]
+    if not bs:  # 21/12: quadro DEZEMBRO nao aparecia; tenta a versao nova da API e mostra o diagnostico (sem dados)
+        try:
+            bs = gql(token, Q1, {"id": [board], "ids": ids}, "2025-10")["boards"]
+            vis = gql(token, "{boards(limit:500){id name}}", None, "2025-10")["boards"]
+            print("::warning title=Monday diagnostico::quadro", board, "versao nova:", "ACHOU" if bs else "nao achou",
+                  "| quadros visiveis:", len(vis), "| com DEZ no nome:", [b["id"] for b in vis if "DEZ" in b["name"].upper()])
+        except SystemExit as e: print("::warning title=Monday diagnostico::erro", str(e)[:200])
+        except Exception as e: print("::warning title=Monday diagnostico::erro", type(e).__name__)
+    bs or print("::warning title=Monday::quadro", board, "nao encontrado com esta chave"); d = bs[0]["items_page"] if bs else {"items": [], "cursor": None}
     items, cur = d["items"], d["cursor"]
     while cur:
         d = gql(token, Q2, {"c": cur, "ids": ids})["next_items_page"]
